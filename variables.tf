@@ -22,8 +22,15 @@ EOT
         can(regex("^[A-Za-z0-9_][^<>*#.%&:\\\\+?/]*$", v.name))
       )
     ])
-    error_message = "invalid name, see https://docs.microsoft.com/en-us/azure/data-factory/naming-rules"
+    error_message = "invalid name, see https://docs.microsoft.com/azure/data-factory/naming-rules"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_trigger_schedule_lookup : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.data_factory_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
 }
 
